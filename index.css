@@ -1,0 +1,741 @@
+/* ===== Coin Toss 3D Animation with Bowl ===== */
+
+/* Bowl Stage - contains the bowl and coins */
+.toss-stage {
+  position: relative;
+  width: 320px;
+  height: 280px;
+  margin: 0 auto 32px;
+}
+
+/* The Bowl */
+.bowl {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 80px;
+  transition: transform 0.15s;
+}
+
+.bowl-body {
+  position: relative;
+  width: 200px;
+  height: 80px;
+}
+
+/* Bowl front face - elliptical wooden bowl */
+.bowl-rim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8b6914, #c9952e, #deb968, #c9952e, #8b6914);
+  border: 2px solid rgba(255, 220, 130, 0.4);
+  box-shadow:
+    0 2px 10px rgba(201, 149, 46, 0.4),
+    inset 0 -5px 15px rgba(0, 0, 0, 0.3);
+  z-index: 20;
+}
+
+.bowl-front {
+  position: absolute;
+  top: 18px;
+  left: 10px;
+  width: 180px;
+  height: 60px;
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(180deg, #6b4a0a, #4a3308, #2a1d04);
+  border-left: 2px solid rgba(201, 149, 46, 0.2);
+  border-right: 2px solid rgba(201, 149, 46, 0.2);
+  border-bottom: 2px solid rgba(201, 149, 46, 0.3);
+  box-shadow:
+    0 8px 25px rgba(0, 0, 0, 0.5),
+    inset 0 5px 20px rgba(201, 149, 46, 0.15);
+  z-index: 10;
+}
+
+/* Inside shadow of bowl */
+.bowl-inner {
+  position: absolute;
+  top: 8px;
+  left: 20px;
+  width: 160px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #1a1008 30%, #3a2a0a 100%);
+  z-index: 15;
+}
+
+/* Bowl shake when coins land */
+.bowl.shake {
+  animation: bowlShake 0.4s ease-out;
+}
+
+@keyframes bowlShake {
+  0% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+
+  15% {
+    transform: translateX(-50%) rotate(-3deg) translateY(2px);
+  }
+
+  30% {
+    transform: translateX(-50%) rotate(3deg) translateY(-1px);
+  }
+
+  45% {
+    transform: translateX(-50%) rotate(-2deg) translateY(1px);
+  }
+
+  60% {
+    transform: translateX(-50%) rotate(1.5deg);
+  }
+
+  80% {
+    transform: translateX(-50%) rotate(-0.5deg);
+  }
+
+  100% {
+    transform: translateX(-50%) rotate(0deg);
+  }
+}
+
+/* Coins inside the bowl after landing */
+.bowl-coins {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  z-index: 18;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.bowl-coins.visible {
+  opacity: 1;
+}
+
+.bowl-coins .mini-coin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.mini-coin.yang {
+  background: linear-gradient(145deg, #c9952e, #e8c068);
+  color: #3a2a0a;
+  box-shadow: 0 2px 8px rgba(201, 149, 46, 0.4);
+  border: 1.5px solid rgba(255, 220, 130, 0.4);
+}
+
+.mini-coin.yin {
+  background: linear-gradient(145deg, #6b7280, #9ca3af);
+  color: #1f2937;
+  box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3);
+  border: 1.5px solid rgba(200, 200, 200, 0.3);
+}
+
+/* Flying coins above the bowl */
+.coin-container {
+  perspective: 800px;
+  width: 68px;
+  height: 68px;
+  position: absolute;
+  z-index: 30;
+}
+
+.coin-container:nth-child(1) {
+  left: 72px;
+  top: 20px;
+}
+
+.coin-container:nth-child(2) {
+  left: 126px;
+  top: 10px;
+}
+
+.coin-container:nth-child(3) {
+  left: 180px;
+  top: 20px;
+}
+
+.coin {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease;
+}
+
+.coin-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  font-weight: 800;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.coin-front {
+  background: linear-gradient(145deg, #c9952e, #e8c068, #c9952e);
+  color: #3a2a0a;
+  box-shadow:
+    0 4px 20px rgba(201, 149, 46, 0.5),
+    inset 0 2px 6px rgba(255, 255, 255, 0.3),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.2);
+  border: 2.5px solid rgba(255, 220, 130, 0.5);
+}
+
+.coin-front .trigram-symbol {
+  font-size: 20px;
+  margin-bottom: 1px;
+  line-height: 1;
+}
+
+.coin-back {
+  background: linear-gradient(145deg, #6b7280, #9ca3af, #6b7280);
+  color: #1f2937;
+  transform: rotateY(180deg);
+  box-shadow:
+    0 4px 20px rgba(107, 114, 128, 0.4),
+    inset 0 2px 6px rgba(255, 255, 255, 0.2),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.2);
+  border: 2.5px solid rgba(200, 200, 200, 0.3);
+}
+
+.coin-back .trigram-symbol {
+  font-size: 20px;
+  margin-bottom: 1px;
+  line-height: 1;
+}
+
+/* Static coin states */
+.coin.show-front {
+  transform: rotateY(0deg);
+}
+
+.coin.show-back {
+  transform: rotateY(180deg);
+}
+
+/* Toss animation: coin 1 (left) */
+.coin-container:nth-child(1) .coin.toss-anim {
+  animation: coinToss1 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* Toss animation: coin 2 (center) */
+.coin-container:nth-child(2) .coin.toss-anim {
+  animation: coinToss2 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation-delay: 0.08s;
+}
+
+/* Toss animation: coin 3 (right) */
+.coin-container:nth-child(3) .coin.toss-anim {
+  animation: coinToss3 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation-delay: 0.16s;
+}
+
+/* Coin 1: arc from left to bowl center-left */
+@keyframes coinToss1 {
+  0% {
+    transform: translateY(0) rotateY(0deg) rotateX(0deg) scale(1);
+    opacity: 1;
+  }
+
+  15% {
+    transform: translateY(-140px) translateX(10px) rotateY(720deg) rotateX(180deg) scale(1.1);
+    opacity: 1;
+  }
+
+  40% {
+    transform: translateY(-180px) translateX(20px) rotateY(1440deg) rotateX(360deg) scale(1.05);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateY(-50px) translateX(15px) rotateY(2160deg) rotateX(540deg) scale(0.9);
+    opacity: 1;
+  }
+
+  85% {
+    transform: translateY(30px) translateX(12px) rotateY(2520deg) rotateX(630deg) scale(0.6);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translateY(50px) translateX(10px) rotateY(2880deg) rotateX(720deg) scale(0);
+    opacity: 0;
+  }
+}
+
+/* Coin 2: straight up and into bowl center */
+@keyframes coinToss2 {
+  0% {
+    transform: translateY(0) rotateY(0deg) rotateX(0deg) scale(1);
+    opacity: 1;
+  }
+
+  15% {
+    transform: translateY(-160px) rotateY(540deg) rotateX(270deg) scale(1.15);
+    opacity: 1;
+  }
+
+  40% {
+    transform: translateY(-200px) rotateY(1260deg) rotateX(540deg) scale(1.05);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateY(-60px) rotateY(1980deg) rotateX(720deg) scale(0.9);
+    opacity: 1;
+  }
+
+  85% {
+    transform: translateY(25px) rotateY(2340deg) rotateX(810deg) scale(0.6);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translateY(50px) rotateY(2880deg) rotateX(900deg) scale(0);
+    opacity: 0;
+  }
+}
+
+/* Coin 3: arc from right to bowl center-right */
+@keyframes coinToss3 {
+  0% {
+    transform: translateY(0) rotateY(0deg) rotateX(0deg) scale(1);
+    opacity: 1;
+  }
+
+  15% {
+    transform: translateY(-150px) translateX(-10px) rotateY(630deg) rotateX(225deg) scale(1.1);
+    opacity: 1;
+  }
+
+  40% {
+    transform: translateY(-190px) translateX(-20px) rotateY(1350deg) rotateX(450deg) scale(1.05);
+    opacity: 1;
+  }
+
+  70% {
+    transform: translateY(-55px) translateX(-15px) rotateY(2070deg) rotateX(630deg) scale(0.9);
+    opacity: 1;
+  }
+
+  85% {
+    transform: translateY(28px) translateX(-12px) rotateY(2430deg) rotateX(720deg) scale(0.6);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translateY(50px) translateX(-10px) rotateY(2880deg) rotateX(810deg) scale(0);
+    opacity: 0;
+  }
+}
+
+/* Coin landed inside bowl - gentle wobble */
+@keyframes miniCoinSettle {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 0;
+  }
+
+  50% {
+    transform: scale(1.2) rotate(5deg);
+    opacity: 1;
+  }
+
+  70% {
+    transform: scale(0.95) rotate(-3deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.bowl-coins.visible .mini-coin {
+  animation: miniCoinSettle 0.4s ease forwards;
+}
+
+.bowl-coins.visible .mini-coin:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.bowl-coins.visible .mini-coin:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.bowl-coins.visible .mini-coin:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+/* Sparkle effect above bowl on landing */
+@keyframes sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0) translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(1) translateY(-10px);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5) translateY(-30px);
+  }
+}
+
+.bowl-sparkle {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  text-align: center;
+  font-size: 16px;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.bowl-sparkle.active {
+  animation: sparkle 0.8s ease forwards;
+}
+
+/* ===== Hexagram progress bar ===== */
+.hexagram-progress {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  padding: 16px 24px;
+  border: 1px solid rgba(212, 165, 116, 0.15);
+  border-radius: 12px;
+  background: rgba(26, 26, 42, 0.6);
+}
+
+.progress-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.progress-label {
+  font-size: 11px;
+  color: #706050;
+  min-width: 60px;
+  text-align: right;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(212, 165, 116, 0.08);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #d4a574, #c9952e);
+  transition: width 0.5s ease;
+}
+
+.progress-bar-fill.yin {
+  background: linear-gradient(90deg, #706050, #a09080);
+}
+
+/* ===== Results sections ===== */
+.result-card {
+  background: rgba(16, 16, 26, 0.9);
+  border: 1px solid rgba(212, 165, 116, 0.15);
+  border-radius: 24px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+
+.section-title {
+  color: #d4a574;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title .icon {
+  font-size: 20px;
+  opacity: 0.8;
+}
+
+/* Toss result pills */
+.toss-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid rgba(212, 165, 116, 0.2);
+  color: #a09080;
+  background: transparent;
+  transition: all 0.3s;
+}
+
+.toss-pill.moving {
+  border-color: rgba(212, 165, 116, 0.6);
+  color: #d4a574;
+  background: rgba(212, 165, 116, 0.08);
+}
+
+/* Moving lines cards */
+.moving-card {
+  background: rgba(26, 26, 42, 0.8);
+  border: 1px solid rgba(212, 165, 116, 0.15);
+  border-radius: 16px;
+  padding: 20px 24px;
+}
+
+/* Luc Than table */
+.luc-than-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.luc-than-table thead {
+  background: rgba(212, 165, 116, 0.05);
+}
+
+.luc-than-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a09080;
+  border-bottom: 1px solid rgba(212, 165, 116, 0.1);
+}
+
+.luc-than-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(212, 165, 116, 0.06);
+}
+
+.luc-than-table tr:last-child td {
+  border-bottom: none;
+}
+
+.luc-than-table tbody tr {
+  transition: background 0.2s;
+}
+
+.luc-than-table tbody tr:hover {
+  background: rgba(212, 165, 116, 0.03);
+}
+
+/* ===== Animations ===== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.6s ease forwards;
+}
+
+@keyframes gentlePulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.gentle-pulse {
+  animation: gentlePulse 2s ease-in-out infinite;
+}
+
+/* ===== Buttons ===== */
+.btn-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid rgba(212, 165, 116, 0.3);
+  background: transparent;
+  color: #d4a574;
+}
+
+.btn-auto:hover {
+  background: rgba(212, 165, 116, 0.08);
+  border-color: rgba(212, 165, 116, 0.5);
+}
+
+.btn-auto:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 40px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  background: linear-gradient(135deg, #8b6914, #d4a574, #8b6914);
+  color: #0a0a12;
+}
+
+.btn-primary:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 30px rgba(212, 165, 116, 0.3);
+}
+
+.btn-primary:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===== Misc ===== */
+.ung-ky-item {
+  padding: 14px 20px;
+  border: 1px solid rgba(212, 165, 116, 0.1);
+  border-radius: 12px;
+  font-size: 14px;
+  color: #c0b0a0;
+  background: rgba(26, 26, 42, 0.5);
+}
+
+.export-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border: 1px solid rgba(212, 165, 116, 0.1);
+  border-radius: 16px;
+  background: rgba(26, 26, 42, 0.6);
+  cursor: pointer;
+  transition: all 0.3s;
+  flex: 1;
+}
+
+.export-card:hover {
+  background: rgba(212, 165, 116, 0.05);
+  border-color: rgba(212, 165, 116, 0.3);
+}
+
+.export-card .icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: rgba(212, 165, 116, 0.08);
+}
+
+.export-card .title {
+  font-weight: 700;
+  font-size: 14px;
+  color: #d4a574;
+}
+
+.export-card .subtitle {
+  font-size: 12px;
+  color: #706050;
+  margin-top: 2px;
+}
+
+.luc-than-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Print */
+@media print {
+  body {
+    background-color: white !important;
+    color: black !important;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .result-card {
+    background: white;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+
+  @page {
+    margin: 2cm;
+  }
+}
